@@ -32,7 +32,14 @@ jobs:
 
       - name: Build
         working-directory: project
-        run: gradle assembleDebug --no-daemon
+        shell: bash
+        run: gradle assembleDebug --no-daemon 2>&1 | tee build.log
+
+      - name: Show errors only
+        if: failure()
+        working-directory: project
+        shell: bash
+        run: grep -n -B1 -A3 "error" build.log | head -80
 
       - uses: actions/upload-artifact@v4
         with:
